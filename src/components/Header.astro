@@ -1,0 +1,79 @@
+---
+// Site header: "Passion Project" on the left, the pages on the right.
+import { url } from '../utils/url';
+
+const links = [
+  { href: '/blog', label: 'diary' },
+  { href: '/research-question', label: 'research question' },
+  { href: '/planning', label: 'planning' },
+  { href: '/notes', label: 'notes' },
+  { href: '/technical-overview', label: 'technical overview' },
+];
+
+// Used to mark the link of the page you are on
+const current = Astro.url.pathname.replace(/\/$/, '');
+const isActive = (href: string) => {
+  const full = url(href);
+  return current === full || current.startsWith(`${full}/`);
+};
+---
+
+<header class="wrapper site-header">
+  <a class="name" href={url('/')}>Passion Project</a>
+  <nav aria-label="Main">
+    <ul>
+      {
+        links.map((link) => (
+          <li>
+            <a href={url(link.href)} aria-current={isActive(link.href) ? 'page' : undefined}>
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: 1.25rem;
+  }
+
+  .name {
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A slash between the links */
+  li + li::before {
+    content: '/';
+    padding-inline: 0.5rem;
+    color: var(--muted);
+  }
+
+  nav a {
+    text-decoration: none;
+  }
+
+  /* The page you are on: red and underlined */
+  nav a[aria-current='page'] {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+</style>

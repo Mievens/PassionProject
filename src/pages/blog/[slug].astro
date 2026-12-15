@@ -1,0 +1,180 @@
+---
+// /blog/<slug>: one diary post, with links to the previous and next post.
+//
+// [slug] in the file name makes this a dynamic route: Astro builds one page
+// for every post returned by getStaticPaths() below.
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSortedPosts, formatDate, formatNumber, type Post } from '../../utils/posts';
+import { url } from '../../utils/url';
+
+export async function getStaticPaths() {
+  // Oldest first, so "previous" is the post before this one in time
+  const posts = (await getSortedPosts()).reverse();
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      previous: posts[index - 1],
+      next: posts[index + 1],
+    },
+  }));
+}
+
+interface Props {
+  post: Post;
+  previous?: Post;
+  next?: Post;
+}
+
+const { post, previous, next } = Astro.props;
+const { Content } = await render(post);
+const { number, title, description, pubDate, heroImage, heroAlt, tags } = post.data;
+---
+
+<BaseLayout title={`${formatNumber(number)} ${title}`} description={description}>
+  <a class="back" href={url('/blog')}>← all posts</a>
+
+  {
+    heroImage && (
+      <Image
+        class="hero-image"
+        src={heroImage}
+        alt={heroAlt ?? ''}
+        widths={[800, 1400, 2000]}
+        sizes="100vw"
+        loading="eager"
+      />
+    )
+  }
+
+  <article class="post">
+    <aside class="post-meta small">
+      <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+      {tags.length > 0 && <p>{tags.join(', ')}</p>}
+    </aside>
+
+    <div>
+      <h1><span class="number">{formatNumber(number)}</span> {title}</h1>
+      <p class="description">{description}</p>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <nav class="pager" aria-label="Previous and next post">
+    <div>
+      {
+        previous && (
+          <a href={url(`/blog/${previous.id}`)} rel="prev">
+            <span class="small">← previous post</span>
+            <span class="pager-title">
+              {formatNumber(previous.data.number)} {previous.data.title}
+            </span>
+          </a>
+        )
+      }
+    </div>
+    <div class="next">
+      {
+        next && (
+          <a href={url(`/blog/${next.id}`)} rel="next">
+            <span class="small">next post →</span>
+            <span class="pager-title">
+              {formatNumber(next.data.number)} {next.data.title}
+            </span>
+          </a>
+        )
+      }
+    </div>
+  </nav>
+</BaseLayout>
+
+<style>
+  .back {
+    text-decoration: none;
+  }
+
+  .hero-image {
+    width: 100%;
+    height: clamp(16rem, 42vw, 36rem);
+    margin-top: 1.5rem;
+    object-fit: cover;
+  }
+
+  /* Date and tags on the left, the text in a readable column */
+  .post {
+    display: grid;
+    gap: 1.5rem var(--gutter);
+    margin-top: clamp(2rem, 5vw, 4rem);
+  }
+
+  @media (min-width: 60rem) {
+    .post {
+      grid-template-columns: minmax(10rem, 1fr) minmax(0, var(--text-width)) minmax(0, 1fr);
+    }
+
+    .post-meta {
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+      padding-top: 0.6rem;
+    }
+  }
+
+  .post-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .number {
+    color: var(--accent);
+  }
+
+  .description {
+    margin-block: 1.25rem 2.5rem;
+    font-size: 1.3rem;
+    line-height: 1.45;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gutter);
+    margin-top: 5rem;
+    padding-top: 1.5rem;
+    border-top: var(--line);
+  }
+
+  .pager a {
+    display: block;
+    text-decoration: none;
+  }
+
+  .pager a:hover {
+    background: none;
+  }
+
+  .pager .next {
+    text-align: right;
+  }
+
+  .pager-title {
+    display: inline-block;
+    margin-top: 0.25rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .pager a:hover .pager-title {
+    color: var(--accent);
+  }
+
+  .small {
+    display: block;
+  }
+</style>

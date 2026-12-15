@@ -1,0 +1,66 @@
+---
+// The frame around every page: <head>, header, main content, footer.
+//
+// Use it like this in a page:
+//   <BaseLayout title="Planning" description="Milestones per week.">
+//     ...page content...
+//   </BaseLayout>
+import { Font } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { url } from '../utils/url';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  // "red" = red page with ivory text. Only for one big moment.
+  theme?: 'white' | 'red';
+}
+
+const siteName = 'Field Kit';
+const {
+  title,
+  theme = 'white',
+  description = 'My diary for Field Kit: a cyberdeck and a watch that identify and collect what I find outside.',
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${siteName}` : `${siteName} · Passion Project`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" class={theme === 'red' ? 'theme-red' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={theme === 'red' ? '#7A1A14' : '#FBFBF8'} />
+
+    <!-- Favicon: the mushroom (files in /public) -->
+    <link rel="icon" type="image/png" sizes="32x32" href={url('/favicon-32.png')} />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+
+    <Font cssVariable="--font-jost" preload />
+  </head>
+  <body>
+    <Header />
+    <main class="wrapper">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main {
+    padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 8vw, 6rem);
+  }
+</style>

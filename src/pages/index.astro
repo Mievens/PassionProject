@@ -1,0 +1,80 @@
+---
+// Home: the title and the research question, centred like a specimen
+// on a white background. Then the latest posts.
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { getSortedPosts } from '../utils/posts';
+import { url } from '../utils/url';
+
+const researchQuestion = await getEntry('pages', 'research-question');
+const latestPosts = (await getSortedPosts()).slice(0, 3);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <h1>Field Kit</h1>
+    {
+      researchQuestion?.data.question && (
+        <p class="question">
+          <a href={url('/research-question')}>{researchQuestion.data.question}</a>
+        </p>
+      )
+    }
+  </section>
+
+  <section class="latest">
+    <div class="section-header">
+      <h2>Latest posts</h2>
+      <a href={url('/blog')}>view all posts</a>
+    </div>
+    <PostList posts={latestPosts} />
+  </section>
+
+  <!-- Later: showcase video -->
+</BaseLayout>
+
+<style>
+  /* Centred and symmetrical, with a lot of white space around it */
+  .hero {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-height: 55vh;
+    padding-bottom: clamp(3rem, 8vw, 6rem);
+    text-align: center;
+  }
+
+  @media (min-width: 48rem) {
+    .hero {
+      min-height: min(70vh, 48rem);
+    }
+  }
+
+  h1 {
+    font-size: clamp(4rem, 15vw, 14rem);
+    line-height: 0.8;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  .question {
+    max-width: 30ch;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+    line-height: 1.4;
+  }
+
+  .question a {
+    text-decoration: none;
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+</style>

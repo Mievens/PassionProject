@@ -1,0 +1,241 @@
+/* ==========================================================================
+   Field Kit: global styles
+
+   Colours taken from a beetle specimen: a clean white background,
+   blue-black text, the deep red of the wing cases as accent and the
+   ivory of its stripes. Like a museum collection: calm, symmetrical,
+   lots of white space. No shadows, no rounded cards, no gradients.
+   ========================================================================== */
+
+:root {
+  /* Colours (measured from the beetle photo) */
+  --white: #fbfbf8;
+  --ink: #15141c; /* blue-black, like the pronotum and legs */
+  --red: #7a1a14; /* the wing cases */
+  --ivory: #e6e3d3; /* the stripes */
+
+  /* Roles: what each colour is used for on a normal page */
+  --bg: var(--white); /* background */
+  --fg: var(--ink); /* text */
+  --accent: var(--red); /* post numbers, links, current page */
+  --muted: color-mix(in srgb, var(--fg) 60%, transparent); /* dates, small notes */
+  --line-color: color-mix(in srgb, var(--fg) 18%, transparent);
+  --line: 1px solid var(--line-color);
+
+  /* Font: Jost is loaded by the Fonts API (see astro.config.mjs) */
+  --font: var(--font-jost), system-ui, sans-serif;
+
+  /* Layout */
+  --gutter: clamp(1rem, 3vw, 3rem); /* space between the content and the edge */
+  --text-width: 42rem; /* comfortable line length for reading */
+}
+
+/* The red page, for one big moment (the research question).
+   Set with <BaseLayout theme="red">. */
+.theme-red {
+  --bg: var(--red);
+  --fg: var(--ivory);
+  --accent: var(--ivory);
+  --muted: color-mix(in srgb, var(--ivory) 70%, transparent);
+  --line-color: color-mix(in srgb, var(--ivory) 35%, transparent);
+}
+
+/* --- Reset (small) ------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+ul,
+ol {
+  margin: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- Base ---------------------------------------------------------------- */
+
+html {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-size: 1.125rem;
+}
+
+::selection {
+  background-color: var(--red);
+  color: var(--ivory);
+}
+
+/* --- Typography ---------------------------------------------------------- */
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 400;
+}
+
+h3 {
+  font-size: 1.2rem;
+}
+
+/* Small text: dates, tags, captions */
+.small {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+hr {
+  border: 0;
+  border-top: var(--line);
+  margin: 2.5rem 0;
+}
+
+/* --- Layout helpers ------------------------------------------------------ */
+
+/* Page column: almost to the edge of the screen */
+.wrapper {
+  width: 100%;
+  padding-inline: var(--gutter);
+}
+
+/* --- Long text ----------------------------------------------------------- */
+
+.prose {
+  max-width: var(--text-width);
+}
+
+.prose > * + * {
+  margin-top: 1.1em;
+}
+
+.prose h2,
+.prose h3 {
+  margin-top: 2.2em;
+}
+
+.prose h2 {
+  font-size: clamp(1.35rem, 2.5vw, 1.6rem);
+  font-weight: 600;
+}
+
+.prose h3 {
+  font-size: 1.1rem;
+}
+
+/* Links in text: a thin red line under the word */
+.prose a {
+  text-decoration-color: var(--accent);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25em;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose blockquote {
+  margin: 1.5em 0;
+  padding-left: 1.25em;
+  border-left: 2px solid var(--accent);
+  font-size: 1.2em;
+}
+
+.prose code {
+  font-size: 0.9em;
+}
+
+.prose pre {
+  padding: 1rem;
+  overflow-x: auto;
+  border: var(--line);
+  font-size: 0.85rem;
+}
+
+/* Images in Markdown */
+.prose img {
+  width: 100%;
+  margin-block: 2em;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.prose th,
+.prose td {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  font-weight: 600;
+}
+
+/* Hidden visually, still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

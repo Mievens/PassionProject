@@ -1,0 +1,55 @@
+---
+// Shows one Markdown page from src/content/pages (title, intro, text).
+// Used by /planning and /technical-overview.
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { formatDate } from '../utils/posts';
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+const { title, description, updated } = page.data;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="page">
+    <aside class="small">
+      {updated && <p>last updated {formatDate(updated)}</p>}
+    </aside>
+
+    <div>
+      <h1>{title}</h1>
+      {description && <p class="description">{description}</p>}
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Same layout as a diary post: small info left, text in a readable column */
+  .page {
+    display: grid;
+    gap: 1.5rem var(--gutter);
+  }
+
+  @media (min-width: 60rem) {
+    .page {
+      grid-template-columns: minmax(10rem, 1fr) minmax(0, var(--text-width)) minmax(0, 1fr);
+    }
+
+    aside {
+      padding-top: 0.6rem;
+    }
+  }
+
+  .description {
+    margin-block: 1.25rem 2.5rem;
+    font-size: 1.3rem;
+    line-height: 1.45;
+  }
+</style>

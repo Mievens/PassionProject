@@ -1,0 +1,10 @@
+---
+// /technical-overview. The text lives in src/content/pages/technical-overview.md
+import { getEntry } from 'astro:content';
+import ContentPage from '../layouts/ContentPage.astro';
+
+const page = await getEntry('pages', 'technical-overview');
+if (!page) throw new Error('Missing src/content/pages/technical-overview.md');
+---
+
+<ContentPage page={page} />

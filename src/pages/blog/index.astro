@@ -1,0 +1,52 @@
+---
+// /blog: all diary posts, newest first, grouped per year.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getSortedPosts, type Post } from '../../utils/posts';
+
+const posts = await getSortedPosts();
+
+// { 2027: [...], 2026: [...] }
+const postsPerYear = new Map<number, Post[]>();
+for (const post of posts) {
+  const year = post.data.pubDate.getUTCFullYear();
+  postsPerYear.set(year, [...(postsPerYear.get(year) ?? []), post]);
+}
+---
+
+<BaseLayout title="Diary" description="Every post of my Field Kit diary.">
+  <h1>Diary</h1>
+
+  {
+    [...postsPerYear].map(([year, yearPosts]) => (
+      <section>
+        <h2 class="year">{year}</h2>
+        <PostList posts={yearPosts} />
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  h1 {
+    margin-bottom: clamp(2rem, 5vw, 4rem);
+  }
+
+  section + section {
+    margin-top: 5rem;
+  }
+
+  /* The year with a thin line next to it */
+  .year {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .year::after {
+    content: '';
+    flex-grow: 1;
+    border-top: var(--line);
+  }
+</style>

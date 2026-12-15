@@ -1,0 +1,86 @@
+---
+// /notes: sketches, schemes and scans as an image grid.
+//
+// To add a note: put an image (jpg, png or webp) in src/assets/notes/.
+// The file name becomes the caption, so name it like:
+//   2026-12-15-watch-dock-sketch.jpg  ->  "watch dock sketch", 15 Dec 2026
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate } from '../utils/posts';
+
+// import.meta.glob loads every matching file in the folder at build time
+const files = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/notes/*.{jpg,jpeg,png,webp}',
+  { eager: true },
+);
+
+const notes = Object.entries(files)
+  .map(([path, file]) => {
+    const name = path.split('/').pop()!.replace(/\.\w+$/, '');
+    const match = name.match(/^(\d{4}-\d{2}-\d{2})-(.+)$/);
+    return {
+      image: file.default,
+      date: match ? new Date(match[1]) : undefined,
+      caption: (match ? match[2] : name).replaceAll('-', ' '),
+    };
+  })
+  // Newest first
+  .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0));
+---
+
+<BaseLayout title="Notes" description="My sketches, schemes and scans.">
+  <h1>Notes</h1>
+  <p class="intro">Sketches, schemes and scans.</p>
+
+  {
+    notes.length === 0 ? (
+      <p class="small">Nothing here yet.</p>
+    ) : (
+      <ul class="grid">
+        {notes.map((note) => (
+          <li>
+            <figure>
+              <a href={note.image.src}>
+                <Image src={note.image} alt={note.caption} width={600} />
+              </a>
+              <figcaption>
+                {note.date && <span class="small">{formatDate(note.date)}</span>}
+                <span>{note.caption}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .intro {
+    margin-block: 1.25rem 2.5rem;
+    font-size: 1.2rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 2.5rem var(--gutter);
+    padding: 0;
+    list-style: none;
+  }
+
+  .grid img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: var(--line);
+  }
+
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+  }
+</style>

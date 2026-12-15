@@ -1,0 +1,115 @@
+---
+// A grid of diary posts: the date, "#01 Title" and the description.
+// A post with a heroImage in its frontmatter also shows that image.
+// Used on the home page (latest posts) and on /blog (all posts).
+import { Image } from 'astro:assets';
+import { url } from '../utils/url';
+import { formatDate, formatNumber, type Post } from '../utils/posts';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ul class="post-grid">
+  {
+    posts.map((post) => {
+      const { number, title, description, pubDate, heroImage, heroAlt } = post.data;
+      return (
+        <li>
+          <a href={url(`/blog/${post.id}`)}>
+            {heroImage && (
+              <Image
+                class="photo"
+                src={heroImage}
+                alt={heroAlt ?? ''}
+                widths={[400, 800]}
+                sizes="(min-width: 100rem) 25vw, (min-width: 66rem) 33vw, (min-width: 41rem) 50vw, 100vw"
+              />
+            )}
+            <p class="small">
+              <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+            </p>
+            <h3>
+              <span class="number">{formatNumber(number)}</span>{' '}
+              <span class="title">{title}</span>
+            </h3>
+            <p class="description">{description}</p>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .post-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem var(--gutter);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 41rem) {
+    .post-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 66rem) {
+    .post-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 100rem) {
+    .post-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  li {
+    padding-top: 1rem;
+    border-top: var(--line);
+  }
+
+  a {
+    display: block;
+    text-decoration: none;
+  }
+
+  a:hover {
+    background: none;
+  }
+
+  .photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin-bottom: 0.9rem;
+  }
+
+  h3 {
+    margin-top: 0.2rem;
+  }
+
+  .description {
+    margin-top: 0.5rem;
+    max-width: 34ch;
+  }
+
+  /* The post number in red, like the number on a specimen label */
+  .number {
+    color: var(--accent);
+  }
+
+  a:hover .title {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+</style>

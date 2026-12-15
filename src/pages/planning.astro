@@ -1,0 +1,10 @@
+---
+// /planning. The text lives in src/content/pages/planning.md
+import { getEntry } from 'astro:content';
+import ContentPage from '../layouts/ContentPage.astro';
+
+const page = await getEntry('pages', 'planning');
+if (!page) throw new Error('Missing src/content/pages/planning.md');
+---
+
+<ContentPage page={page} />
