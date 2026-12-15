@@ -155,8 +155,11 @@ const { number, title, description, pubDate, heroImage, heroAlt, tags } = post.d
     text-decoration: none;
   }
 
+  /* Only the title gets the hover box */
   .pager a:hover {
     background: none;
+    box-shadow: none;
+    color: inherit;
   }
 
   .pager .next {
@@ -171,7 +174,11 @@ const { number, title, description, pubDate, heroImage, heroAlt, tags } = post.d
   }
 
   .pager a:hover .pager-title {
-    color: var(--accent);
+    background-color: var(--accent);
+    box-shadow: 0 0 0 0.18em var(--accent);
+    color: var(--bg);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .small {

@@ -81,8 +81,11 @@ const { posts } = Astro.props;
     text-decoration: none;
   }
 
+  /* No box around the whole card: only the title gets the hover box */
   a:hover {
     background: none;
+    box-shadow: none;
+    color: inherit;
   }
 
   .photo {
@@ -107,9 +110,10 @@ const { posts } = Astro.props;
   }
 
   a:hover .title {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
+    background-color: var(--accent);
+    box-shadow: 0 0 0 0.18em var(--accent);
+    color: var(--bg);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 </style>

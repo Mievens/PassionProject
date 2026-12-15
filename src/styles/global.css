@@ -127,8 +127,17 @@ a {
   text-underline-offset: 0.2em;
 }
 
+/* Hover: a coloured box behind the link (red on white, ivory on the red page).
+   The box-shadow with a spread and no blur makes the box a bit bigger than
+   the text, without moving anything. box-decoration-break gives every line
+   of a link over two lines its own box. */
 a:hover {
-  color: var(--accent);
+  background-color: var(--accent);
+  box-shadow: 0 0 0 0.18em var(--accent);
+  color: var(--bg);
+  text-decoration: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 :focus-visible {
